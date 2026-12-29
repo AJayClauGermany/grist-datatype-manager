@@ -99,11 +99,7 @@ export default defineConfig({
         },
       },
       {
-        files: [
-          "web/src/lib/platform/**",
-          "web/src/service-worker/**", // #installable
-          "web/src/**/*.test.ts",
-        ],
+        files: ["web/src/lib/platform/**", "web/src/**/*.test.ts"],
         rules: { "eslint/no-restricted-globals": "off" },
       },
       {

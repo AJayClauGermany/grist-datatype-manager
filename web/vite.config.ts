@@ -5,7 +5,6 @@ import { defineConfig } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
 import playwrightConfig from "./playwright.config.ts";
-import { serviceWorker } from "./scripts/service-worker.ts"; // #installable
 import { recordTimings } from "./scripts/timings.ts";
 import { rustWasm } from "./scripts/wasm.ts";
 
@@ -20,7 +19,6 @@ export default defineConfig({
         runes: ({ filename }) => (filename.includes("node_modules") ? undefined : true),
       },
     }),
-    serviceWorker(), // #installable
     // The tests run in a browser already. Without this, it takes the browser's conditions away.
     svelteTesting({ resolveBrowser: false }),
   ],

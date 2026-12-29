@@ -10,11 +10,10 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
-    "check": "svelte-check --tsconfig tsconfig.svelte.json --fail-on-warnings && tsc --noEmit --project src/service-worker/tsconfig.json && effect-tsgo diagnostics --strict --project tsconfig.json",
+    "check": "svelte-check --tsconfig tsconfig.svelte.json --fail-on-warnings && effect-tsgo diagnostics --strict --project tsconfig.json",
     "test": "vp test",
     "e2e": "playwright test",
-    "look": "node scripts/look.ts",
-    "icons": "node scripts/icons.ts"
+    "look": "node scripts/look.ts"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

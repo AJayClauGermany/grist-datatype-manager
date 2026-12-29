@@ -41,7 +41,6 @@ There is one backend in each project, and its shape decides which:
 ## Consequences
 
 - There is no router. Most desktop apps switch between views with state. Add a router once there are addresses worth having.
-- The service worker gets its list of files from `web/scripts/service-worker.ts` instead of from SvelteKit. <!-- #installable -->
 - `scripts/eject` holds files that only make sense in an ejected project, so only CI notices when one breaks. <!-- #template -->
 - Reconsider if the app needs many pages, or a server of its own next to Rust.
 
