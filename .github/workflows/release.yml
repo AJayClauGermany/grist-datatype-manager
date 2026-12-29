@@ -1,0 +1,49 @@
+name: Release
+
+# Publishes the app when someone pushes a tag such as `v0.1.0`, or creates one on GitHub's page for a new
+# release. README.md says how. The files come from the Builds workflow, which also checks that the app starts.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  # First, because the builds take long.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: scripts/check-release.sh "$GITHUB_REF_NAME"
+
+  builds:
+    needs: check
+    uses: ./.github/workflows/builds.yml
+
+  publish:
+    needs: builds
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      # The release exists already if someone created the tag on GitHub's page for it.
+      - run: |
+          ls -l files
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" files/* --clobber
+          else
+            readme="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md"
+            gh release create "$GITHUB_REF_NAME" files/* --verify-tag --generate-notes \
+              --notes "[How to install it]($readme#installing-it)"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

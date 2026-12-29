@@ -53,15 +53,22 @@ mask dev desktop
 
 `mask --help` lists all commands, and [maskfile.md](maskfile.md) shows what each one runs. [AGENTS.md](AGENTS.md) explains how to add a feature.
 
-## Trying it without setting anything up
+## Installing it
 
-CI builds the app for every pull request. On the page of the repository, open Actions, then Builds, then the latest run. The files are at the bottom, below "Artifacts". Downloading them needs an account at GitHub.
+Download it from [the latest release](https://github.com/AJayClauGermany/grist-datatype-manager/releases/latest).
 
 - **macOS:** open the `.dmg` and drag the app to your applications. macOS blocks it at first, because it is not signed with a certificate. Allow it in System Settings, below Privacy & Security, with "Open Anyway".
 - **Debian and Ubuntu:** install the `.deb` with `sudo apt install ./<file>`.
 - **Other Linux:** make the `.AppImage` executable with `chmod +x <file>`, then start it.
 
-Releases are prepared but switched off: see [the draft workflow](.github/drafts/release.yml).
+To try a change before its release, open Actions on the page of the repository, then Builds, then a run. The files are at the bottom, below "Artifacts". Downloading them needs an account at GitHub.
+
+## Releasing it
+
+1. Change `version` in [Cargo.toml](Cargo.toml), run `cargo update --workspace`, and merge that into `main`.
+2. Tag `main` with the same version. In a terminal, that is `git tag v0.2.0 origin/main && git push origin v0.2.0`. On the page of the repository, it is Releases, then "Draft a new release", with a new tag.
+
+[The workflow](.github/workflows/release.yml) then builds the app for macOS and Linux, checks that it starts, and publishes it. It refuses a tag that is not on `main` or does not match the version.
 
 ## Working with agents
 

@@ -123,13 +123,13 @@ An array of numbers in JSON is several times larger than the data. Send raw byte
 
 If the crate needs a system library or must stay out of other crates, these files change too:
 
-| File                                                                                    | What                                                    |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `deny.toml`                                                                             | Which crates may depend on it, and new licences         |
-| `mise.toml`                                                                             | The library, below "What Tauri needs"                   |
-| `desktop.yml` and `builds.yml` in `.github/workflows`, and `.github/drafts/release.yml` | The library, in `apt-get install`                       |
-| `.github/workflows/rust.yml`                                                            | `--exclude` the crate, and check it in `desktop.yml`    |
-| `crates/desktop/Info.plist`                                                             | Why macOS should allow a device, such as the microphone |
+| File                                                  | What                                                    |
+| ----------------------------------------------------- | ------------------------------------------------------- |
+| `deny.toml`                                           | Which crates may depend on it, and new licences         |
+| `mise.toml`                                           | The library, below "What Tauri needs"                   |
+| `desktop.yml` and `builds.yml` in `.github/workflows` | The library, in `apt-get install`                       |
+| `.github/workflows/rust.yml`                          | `--exclude` the crate, and check it in `desktop.yml`    |
+| `crates/desktop/Info.plist`                           | Why macOS should allow a device, such as the microphone |
 
 `.github/workflows/platforms.yml` compiles it for macOS and Windows.
 

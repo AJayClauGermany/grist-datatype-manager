@@ -75,7 +75,7 @@ pub(crate) fn is_open_elsewhere(path: &Path) -> io::Result<bool> {
 }
 
 #[cfg(test)]
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod tests {
     use std::process::{Command, Stdio};
 

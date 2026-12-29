@@ -1,7 +1,7 @@
 name: Builds
 
-# Builds the app for people to try, before there is a release. To download it, open a run and look below
-# "Artifacts". README.md says how to open it.
+# Builds the app for people to try before a release, and for the release itself. To download it, open a run
+# and look below "Artifacts". README.md says how to open it.
 #
 # In a private repository, GitHub counts each minute on macOS as ten. If that is too much, replace
 # `pull_request` by a button: `workflow_dispatch` is already there.
@@ -11,6 +11,7 @@ on:
   pull_request:
     paths-ignore: ["docs/**", "openspec/**", "skill-library/**", "**.md"]
   workflow_dispatch:
+  workflow_call: # by release.yml
 
 permissions:
   contents: read
@@ -59,7 +60,8 @@ jobs:
           retention-days: 30
 
   macos:
-    runs-on: macos-latest
+    # With Intel, because GitHub often has no Mac with Apple silicon to spare, and then cancels the job.
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v7
       - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
@@ -68,7 +70,7 @@ jobs:
         with:
           node-version-file: .node-version
           cache: true
-      # For Macs with Apple silicon and with Intel.
+      # For Macs with Apple silicon and with Intel. Only the part for Intel can start here.
       - run: vp run --filter desktop build --target universal-apple-darwin --bundles app,dmg
       - name: Check that it is signed, starts and keeps running
         run: |

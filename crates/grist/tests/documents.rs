@@ -279,7 +279,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     fn saves_nothing_while_another_program_has_the_document_open() {
         use std::process::{Command, Stdio};
 
