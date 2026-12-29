@@ -7,7 +7,6 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 /** Commands */
 export const commands = {
 	about: (options?: InvokeOptions) => __TAURI_INVOKE<About>("about", undefined, options),
-	greet: (name: string, options?: InvokeOptions) => typedError<Greeting, GreetError>(__TAURI_INVOKE("greet", { name }, options)),
 	storageGet: (key: string, options?: InvokeOptions) => typedError<string | null, StorageError>(__TAURI_INVOKE("storage_get", { key }, options)),
 	storageSet: (key: string, value: string, options?: InvokeOptions) => typedError<null, StorageError>(__TAURI_INVOKE("storage_set", { key, value }, options)),
 	storageRemove: (key: string, options?: InvokeOptions) => typedError<null, StorageError>(__TAURI_INVOKE("storage_remove", { key }, options)),
@@ -56,25 +55,6 @@ export const tauriEvents = {
 export type About = {
 	/**  The version, such as "0.1.0". */
 	version: string,
-};
-
-/**
- *  Why a greeting could not be created.
- * 
- *  Serialised with a `_tag` field so the frontend can use it as an Effect error unchanged.
- */
-export type GreetError = 
-/**  The name was empty or only whitespace. */
-{ _tag: "EmptyName" } | 
-/**  The name was longer than allowed. */
-{ _tag: "NameTooLong"; 
-/**  Longest accepted name, in characters. */
-max: number };
-
-/**  A greeting for one person. */
-export type Greeting = {
-	/**  Text to show to the user. */
-	message: string,
 };
 
 /**  A [`StoreError`] in a form the frontend can receive. */

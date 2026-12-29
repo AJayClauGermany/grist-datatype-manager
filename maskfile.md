@@ -102,18 +102,6 @@ Mask accepts no lists, so quote several words together.
 eval "scripts/env.sh run cargo run --quiet -- $arguments"
 ```
 
-<!-- #region example -->
-
-## tui
-
-> Run the terminal interface
-
-```bash
-scripts/env.sh run cargo tui
-```
-
-<!-- #endregion example -->
-
 ## env
 
 > Say which environment variables are missing or wrong
@@ -155,7 +143,6 @@ pnpm fix
 > Check formatting, lints, types, architecture and dependencies
 
 ```bash
-scripts/init.sh check && # #template
 pnpm check && scripts/env.sh check
 ```
 
@@ -369,28 +356,3 @@ scripts/docs.sh decide "$domain" "$title"
 ```bash
 pnpm icons
 ```
-
-<!-- #region template -->
-
-## init (name)
-
-> Turn the template into a project, such as: mask init "My Notes" --identifier org.example.my-notes
-
-Sets the names and the icon, and removes the example. If you want another shape, `mask eject` comes first. Needs a clean working tree, so `git restore .` undoes it.
-
-**OPTIONS**
-
-- identifier
-  - flags: --identifier
-  - type: string
-  - desc: Where the desktop app keeps its data. Nobody else may have it, and changing it later loses the data
-- icon
-  - flags: --icon
-  - type: string
-  - desc: A square SVG. Without one, the icon of the template gets another colour
-
-```bash
-scripts/init.sh "$name" "${identifier:-}" "${icon:-}"
-```
-
-<!-- #endregion template -->

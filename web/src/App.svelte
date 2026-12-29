@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
-  import Greeter from "#lib/greeting/Greeter.svelte"; // #example
   import { Backend } from "#lib/platform/backend.ts";
   import { getRuntime } from "#lib/runtime.ts";
 
@@ -15,10 +14,7 @@
 </script>
 
 <main class="mx-auto max-w-2xl p-8">
-  <h1 class="mb-6 text-3xl font-semibold tracking-tight">App</h1>
-  <!-- #region example -->
-  <Greeter />
-  <!-- #endregion example -->
+  <h1 class="mb-6 text-3xl font-semibold tracking-tight">Grist Datatype Manager</h1>
   {#if version !== ""}
     <p class="text-muted-foreground mt-6 text-sm">Version {version}</p>
   {/if}

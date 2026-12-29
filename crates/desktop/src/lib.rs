@@ -25,7 +25,6 @@ fn ipc() -> Builder<tauri::Wry> {
         .error_handling(ErrorHandlingMode::Result)
         .commands(collect_commands![
             commands::about,
-            commands::greet, // #example
             storage::storage_get,
             storage::storage_set,
             storage::storage_remove,

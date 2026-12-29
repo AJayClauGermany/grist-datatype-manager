@@ -24,33 +24,6 @@ const saysItsVersion: Check = Effect.gen(function* () {
   yield* expectEqual(/^\d+\.\d+\.\d+/u.test(version), true);
 });
 
-// #region example
-const greets: Check = Effect.gen(function* () {
-  const backend = yield* Backend;
-  // `app-core` tests the logic. This tests the way to it, for results and for errors with fields.
-  yield* expectEqual(yield* backend.greet("Zoë"), { message: "Hello, Zoë!" });
-  yield* expectEqual(yield* Effect.flip(backend.greet("")), { _tag: "EmptyName" });
-  yield* expectEqual(yield* Effect.flip(backend.greet("a".repeat(51))), {
-    _tag: "NameTooLong",
-    max: 50,
-  });
-});
-
-// Half of an emoji, as in `"👋".slice(0, 1)`, is text in JavaScript but not in Rust. Greeting it
-// crashed the desktop app, while browsers replace it with "�".
-const greetsWithAnyText: Check = Effect.gen(function* () {
-  const backend = yield* Backend;
-  const isGreeted = Effect.fn("contract.isGreeted")(function* (text: string) {
-    const name = `<${text.slice(0, 40)}>`;
-    const { message } = yield* backend.greet(name);
-    return message.toWellFormed() === `Hello, ${name.toWellFormed()}!`;
-  });
-  yield* expectEqual(yield* isGreeted("a\uD83D"), true);
-  const result = yield* Arbitrary.checkEffect(Arbitrary.schema(Schema.String), isGreeted);
-  yield* expectEqual(Arbitrary.formatCheckFailure(result), undefined);
-});
-// #endregion example
-
 const stores: Check = Effect.gen(function* () {
   const store = KeyValueStore.prefix(yield* KeyValueStore.KeyValueStore, "contract:");
   yield* store.clear;
@@ -103,8 +76,6 @@ const notifies: Check = Notifications.use((notifications) =>
  */
 export const contract = {
   "says its version": saysItsVersion,
-  "greets, or explains why not": greets, // #example
-  "greets with any text": greetsWithAnyText, // #example
   "stores values": stores,
   "stores any text": storesAnyText,
   "fetches over HTTP": fetches,
