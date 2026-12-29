@@ -12,7 +12,7 @@ mod tests {
         Change, ChangeError, Colors, Column, ColumnName, Document, Kind, Pattern, Role, Runs,
     };
     use app_grist::{OpenError, SaveError, read, save};
-    use rusqlite::{Connection, types::Value};
+    use rusqlite::{Connection, config::DbConfig, types::Value};
     use tempfile::TempDir;
 
     const STUDIO: &str = "tests/fixtures/studio.grist";
@@ -298,6 +298,21 @@ mod tests {
         assert!(save(&path, &[add_margaret()]).is_ok());
     }
 
+    /// Windows says that a file is in use even if we use it ourselves, so this needs no other program.
+    #[test]
+    #[cfg(windows)]
+    fn saves_nothing_while_the_document_is_open() {
+        let (folder, path) = copy();
+        let other = Connection::open(&path).unwrap();
+        assert_eq!(
+            save(&path, &[add_margaret()]),
+            Err(SaveError::OpenElsewhere)
+        );
+        other.close().unwrap();
+        assert_eq!(files(&folder), ["studio.grist"]);
+        assert!(save(&path, &[add_margaret()]).is_ok());
+    }
+
     #[test]
     fn copies_what_is_not_in_the_file_yet() {
         let (folder, path) = copy();
@@ -308,6 +323,13 @@ mod tests {
         connection
             .execute("UPDATE Projects SET Title = 'New' WHERE id = 1", [])
             .unwrap();
+        // Leaves the change in the file next to it, as a crash would.
+        connection
+            .set_db_config(DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, true)
+            .unwrap();
+        connection.close().unwrap();
+        assert!(files(&folder).contains(&"studio.grist-wal".to_owned()));
+
         let backup = save(&path, &[add_margaret()]).unwrap().backup;
         let backup = Connection::open(folder.path().join(backup)).unwrap();
         let title: String = backup
