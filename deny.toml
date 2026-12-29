@@ -28,6 +28,13 @@ deny = [
   { crate = "app-storage", reason = "the core and the browser have no files; the CLI may be added here", wrappers = [
     "app-desktop",
   ] },
+  { crate = "app-grist", reason = "the core and the browser have no files", wrappers = [
+    "app-cli",
+    "app-desktop",
+  ] },
+  { crate = "rusqlite", reason = "only `app-grist` may write to Grist documents, see DATA-002", wrappers = [
+    "app-grist",
+  ] },
 ]
 
 [licenses]
