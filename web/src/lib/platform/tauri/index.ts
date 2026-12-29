@@ -4,6 +4,7 @@ import { FetchHttpClient } from "effect/http";
 
 import type { PlatformLayer } from "../platform.ts";
 import { TauriBackend } from "./backend.ts";
+import { TauriDocuments } from "./documents.ts";
 import { TauriNotifications } from "./notifications.ts";
 import { TauriStorage } from "./storage.ts";
 
@@ -15,6 +16,7 @@ const TauriHttp = FetchHttpClient.layer.pipe(
 /** The desktop app. */
 export const TauriPlatform: PlatformLayer = Layer.mergeAll(
   TauriBackend,
+  TauriDocuments,
   TauriNotifications,
   TauriHttp,
   TauriStorage,

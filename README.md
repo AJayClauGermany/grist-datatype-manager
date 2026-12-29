@@ -1,12 +1,22 @@
 # Grist Datatype Manager
 
-What it does, and for whom.
+Keeps [Grist](https://www.getgrist.com) documents in order, for people who use Grist Desktop. Close a document in Grist, open it here, and see:
+
+- **How it fits together:** all tables, columns and types, and which refer to which. Rows are never shown.
+- **Choices:** names that rows contain but the list of choices does not, such as a new contributor. Add or ignore each of them, remove choices that no row uses, and change colours.
+- **Formulas:** which ones cannot work, which are heavy, and why. The app only reads the code. Grist's formula timer runs it.
+- **Copies:** how a document differs from its template or another copy, or how two tables differ. Missing choices and colours can be taken over.
+
+Saving only ever changes lists of choices and their colours. Rows, types and formulas stay as they are, which [SQLite itself enforces](docs/decisions/DATA-002-only-choices-are-written-to-a-grist-document.md). The app keeps a copy of the file from before, and refuses to save while Grist has it open.
+
+The command line prints most of it as JSON: `mask cli "review studio.grist"`.
 
 ## Where things are
 
 | Folder           | Contains                                               |
 | ---------------- | ------------------------------------------------------ |
 | `crates/core`    | Application logic, no Tauri                            |
+| `crates/grist`   | Reads `.grist` files, and saves choices                |
 | `crates/cli`     | Command-line interface to the core                     |
 | `crates/storage` | Key-value storage, as a JSON file or SQLite            |
 | `crates/desktop` | Tauri shell around the core                            |

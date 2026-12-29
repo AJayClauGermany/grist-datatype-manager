@@ -7,6 +7,13 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 /** Commands */
 export const commands = {
 	about: (options?: InvokeOptions) => __TAURI_INVOKE<About>("about", undefined, options),
+	review: (document: Document_Deserialize, changes: Change_Deserialize[], options?: InvokeOptions) => typedError<Review_Serialize, ChangeError>(__TAURI_INVOKE("review", { document, changes }, options)),
+	amend: (changes: Change_Deserialize[], change: Change_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Change_Serialize[]>("amend", { changes, change }, options),
+	compare: (document: Document_Deserialize, changes: Change_Deserialize[], other: Document_Deserialize | null, tables: TablePair | null, options?: InvokeOptions) => typedError<Comparison_Serialize, ChangeError>(__TAURI_INVOKE("compare", { document, changes, other, tables }, options)),
+	/** Lets someone choose a document. None if they changed their mind. */
+	documentChoose: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("document_choose", undefined, options),
+	documentRead: (path: string, options?: InvokeOptions) => typedError<Document_Serialize, OpenError>(__TAURI_INVOKE("document_read", { path }, options)),
+	documentSave: (path: string, changes: Change_Deserialize[], options?: InvokeOptions) => typedError<Saved, SaveError>(__TAURI_INVOKE("document_save", { path, changes }, options)),
 	storageGet: (key: string, options?: InvokeOptions) => typedError<string | null, StorageError>(__TAURI_INVOKE("storage_get", { key }, options)),
 	storageSet: (key: string, value: string, options?: InvokeOptions) => typedError<null, StorageError>(__TAURI_INVOKE("storage_set", { key, value }, options)),
 	storageRemove: (key: string, options?: InvokeOptions) => typedError<null, StorageError>(__TAURI_INVOKE("storage_remove", { key }, options)),
@@ -57,8 +64,960 @@ export type About = {
 	version: string,
 };
 
+/**  What was found in the cells of a column. */
+export type Cells = Cells_Serialize | Cells_Deserialize;
+
+/**  What was found in the cells of a column. */
+export type Cells_Deserialize = {
+	/**  Cells without a value. */
+	empty: number,
+	/**  Cells whose formula failed. */
+	errors: number,
+	/**  Cells with a value that does not belong in this kind of column. */
+	misfits: number,
+	/**  How many different values there are. */
+	distinct: number,
+	/**  How many entries all lists have together. */
+	entries: number,
+	/**  The values, if this column has choices. If it refers to a table, texts that match no row. */
+	texts: Text[],
+	/**  What all of its texts have in common. */
+	pattern?: Pattern | null,
+};
+
+/**  What was found in the cells of a column. */
+export type Cells_Serialize = {
+	/**  Cells without a value. */
+	empty: number,
+	/**  Cells whose formula failed. */
+	errors: number,
+	/**  Cells with a value that does not belong in this kind of column. */
+	misfits: number,
+	/**  How many different values there are. */
+	distinct: number,
+	/**  How many entries all lists have together. */
+	entries: number,
+	/**  The values, if this column has choices. If it refers to a table, texts that match no row. */
+	texts: Text[],
+	/**  What all of its texts have in common. */
+	pattern: Pattern | null,
+};
+
+/**  Something that a person approved. */
+export type Change = Change_Serialize | Change_Deserialize;
+
+/**  Why a change is not possible. */
+export type ChangeError = 
+/**  The column is gone. */
+{ _tag: "NoColumn"; 
+/**  The column. */
+column: ColumnName } | 
+/**  The column has another type. */
+{ _tag: "NoChoices"; 
+/**  The column. */
+column: ColumnName } | 
+/**  The choice is not offered, so it has no colours. */
+{ _tag: "NotOffered"; 
+/**  The column. */
+column: ColumnName; 
+/**  The choice. */
+choice: string } | 
+/**  Rows would be left with a value that is not a choice. */
+{ _tag: "InUse"; 
+/**  The column. */
+column: ColumnName; 
+/**  The choice. */
+choice: string; 
+/**  How many rows have it. */
+rows: number } | 
+/**  Grist wrote something that this app does not know, and could destroy. */
+{ _tag: "Unreadable"; 
+/**  The column. */
+column: ColumnName };
+
+/**  Something that a person approved. */
+export type Change_Deserialize = 
+/**  Offers another choice, as the last one. */
+{ _tag: "Add"; 
+/**  The column that offers it. */
+column: ColumnName; 
+/**  The choice. */
+choice: string; 
+/**  Its colours. */
+colors: Colors_Deserialize } | 
+/**  Stops to offer a choice. */
+{ _tag: "Remove"; 
+/**  The column that offers it. */
+column: ColumnName; 
+/**  The choice. */
+choice: string } | 
+/**  Shows a choice in other colours. */
+{ _tag: "Paint"; 
+/**  The column that offers it. */
+column: ColumnName; 
+/**  The choice. */
+choice: string; 
+/**  Its new colours. */
+colors: Colors_Deserialize };
+
+/**  Something that a person approved. */
+export type Change_Serialize = 
+/**  Offers another choice, as the last one. */
+{ _tag: "Add"; 
+/**  The column that offers it. */
+column: ColumnName; 
+/**  The choice. */
+choice: string; 
+/**  Its colours. */
+colors: Colors_Serialize } | 
+/**  Stops to offer a choice. */
+{ _tag: "Remove"; 
+/**  The column that offers it. */
+column: ColumnName; 
+/**  The choice. */
+choice: string } | 
+/**  Shows a choice in other colours. */
+{ _tag: "Paint"; 
+/**  The column that offers it. */
+column: ColumnName; 
+/**  The choice. */
+choice: string; 
+/**  Its new colours. */
+colors: Colors_Serialize };
+
+/**  A choice. */
+export type ChoiceReview = ChoiceReview_Serialize | ChoiceReview_Deserialize;
+
+/**  A choice. */
+export type ChoiceReview_Deserialize = {
+	/**  The choice. */
+	choice: string,
+	/**  Its colours. */
+	colors: Colors_Deserialize,
+	/**  How many rows have it. */
+	rows: number,
+	/**  The formulas that contain it as text. They could depend on it. */
+	mentions: ColumnName[],
+};
+
+/**  A choice. */
+export type ChoiceReview_Serialize = {
+	/**  The choice. */
+	choice: string,
+	/**  Its colours. */
+	colors: Colors_Serialize,
+	/**  How many rows have it. */
+	rows: number,
+	/**  The formulas that contain it as text. They could depend on it. */
+	mentions: ColumnName[],
+};
+
+/**  The choices of a column. */
+export type ChoicesReview = ChoicesReview_Serialize | ChoicesReview_Deserialize;
+
+/**  The choices of a column. */
+export type ChoicesReview_Deserialize = {
+	/**  The column. */
+	column: ColumnName,
+	/**  What people call it. */
+	label: string,
+	/**  What it offers, in its order. */
+	choices: ChoiceReview_Deserialize[],
+	/**  What rows have, but it does not offer. The most frequent ones come first. */
+	missing: Missing[],
+	/**  Whether Grist wrote something that this app cannot read, and so does not change. */
+	is_unreadable: boolean,
+};
+
+/**  The choices of a column. */
+export type ChoicesReview_Serialize = {
+	/**  The column. */
+	column: ColumnName,
+	/**  What people call it. */
+	label: string,
+	/**  What it offers, in its order. */
+	choices: ChoiceReview_Serialize[],
+	/**  What rows have, but it does not offer. The most frequent ones come first. */
+	missing: Missing[],
+	/**  Whether Grist wrote something that this app cannot read, and so does not change. */
+	is_unreadable: boolean,
+};
+
+/**  A colour such as "#16B378". Parsing is the only way to get one. */
+export type Color = string;
+
+/**  The colours of a choice. Without one, Grist uses its standard colour. */
+export type Colors = Colors_Serialize | Colors_Deserialize;
+
+/**  The colours of a choice. Without one, Grist uses its standard colour. */
+export type Colors_Deserialize = {
+	/**  The background. */
+	fill?: Color | null,
+	/**  The text on it. */
+	text?: Color | null,
+};
+
+/**  The colours of a choice. Without one, Grist uses its standard colour. */
+export type Colors_Serialize = {
+	/**  The background. */
+	fill: Color | null,
+	/**  The text on it. */
+	text: Color | null,
+};
+
+/**  A column. */
+export type Column = Column_Serialize | Column_Deserialize;
+
+/**  How two columns differ. */
+export type ColumnComparison = ColumnComparison_Serialize | ColumnComparison_Deserialize;
+
+/**  How two columns differ. */
+export type ColumnComparison_Deserialize = {
+	/**  The column in the open document. */
+	column: ColumnName,
+	/**  What is different. */
+	differences: Difference_Deserialize[],
+	/**  Takes over choices and colours from the other column. Empty if there is nothing to take. */
+	changes: Change_Deserialize[],
+};
+
+/**  How two columns differ. */
+export type ColumnComparison_Serialize = {
+	/**  The column in the open document. */
+	column: ColumnName,
+	/**  What is different. */
+	differences: Difference_Serialize[],
+	/**  Takes over choices and colours from the other column. Empty if there is nothing to take. */
+	changes: Change_Serialize[],
+};
+
+/**  Where to find a column. */
+export type ColumnName = {
+	/**  The table that it is in. */
+	table: string,
+	/**  What formulas call it. */
+	column: string,
+};
+
+/**  A column. */
+export type ColumnReview = ColumnReview_Serialize | ColumnReview_Deserialize;
+
+/**  A column. */
+export type ColumnReview_Deserialize = {
+	/**  What formulas call it. */
+	name: string,
+	/**  What people call it. */
+	label: string,
+	/**  Which values belong in it. */
+	kind: Kind,
+	/**  When its formula runs, if it has one. */
+	runs?: Runs | null,
+	/**  Cells without a value. */
+	empty: number,
+	/**  Cells whose formula failed. */
+	errors: number,
+	/**  Cells with a value that does not belong there. */
+	misfits: number,
+	/**  Texts that match no row of the table that it refers to. */
+	strays: Text[],
+	/**  What all texts have in common, if another type would fit better. */
+	suggestion?: Pattern | null,
+	/**  The formulas that read it. */
+	read_by: ColumnName[],
+};
+
+/**  A column. */
+export type ColumnReview_Serialize = {
+	/**  What formulas call it. */
+	name: string,
+	/**  What people call it. */
+	label: string,
+	/**  Which values belong in it. */
+	kind: Kind,
+	/**  When its formula runs, if it has one. */
+	runs: Runs | null,
+	/**  Cells without a value. */
+	empty: number,
+	/**  Cells whose formula failed. */
+	errors: number,
+	/**  Cells with a value that does not belong there. */
+	misfits: number,
+	/**  Texts that match no row of the table that it refers to. */
+	strays: Text[],
+	/**  What all texts have in common, if another type would fit better. */
+	suggestion: Pattern | null,
+	/**  The formulas that read it. */
+	read_by: ColumnName[],
+};
+
+/**  A column. */
+export type Column_Deserialize = {
+	/**  Its row in Grist's list of columns. */
+	id: number,
+	/**  What formulas call it. */
+	name: string,
+	/**  What people call it. */
+	label: string,
+	/**  What it is there for. */
+	role: Role,
+	/**  Which values belong in it. */
+	kind: Kind,
+	/**  What calculates it, if anything does. */
+	formula?: Formula | null,
+	/**  How Grist shows it, as JSON. Also contains the choices. */
+	options: string,
+	/**  Pages that show it in their own way. */
+	pages: Page[],
+	/**  The column that a summary table groups by, which this one is a copy of. */
+	copies?: ColumnName | null,
+	/**  What was found in its cells. */
+	cells: Cells_Deserialize,
+};
+
+/**  A column. */
+export type Column_Serialize = {
+	/**  Its row in Grist's list of columns. */
+	id: number,
+	/**  What formulas call it. */
+	name: string,
+	/**  What people call it. */
+	label: string,
+	/**  What it is there for. */
+	role: Role,
+	/**  Which values belong in it. */
+	kind: Kind,
+	/**  What calculates it, if anything does. */
+	formula: Formula | null,
+	/**  How Grist shows it, as JSON. Also contains the choices. */
+	options: string,
+	/**  Pages that show it in their own way. */
+	pages: Page[],
+	/**  The column that a summary table groups by, which this one is a copy of. */
+	copies: ColumnName | null,
+	/**  What was found in its cells. */
+	cells: Cells_Serialize,
+};
+
+/**  How two documents differ. */
+export type Comparison = Comparison_Serialize | Comparison_Deserialize;
+
+/**  How two documents differ. */
+export type Comparison_Deserialize = {
+	/**  Tables that only the open document has. */
+	only_here: string[],
+	/**  Tables that only the other document has. */
+	only_there: string[],
+	/**  Tables that both have, if something in them is different. */
+	tables: TableComparison_Deserialize[],
+};
+
+/**  How two documents differ. */
+export type Comparison_Serialize = {
+	/**  Tables that only the open document has. */
+	only_here: string[],
+	/**  Tables that only the other document has. */
+	only_there: string[],
+	/**  Tables that both have, if something in them is different. */
+	tables: TableComparison_Serialize[],
+};
+
+/**  Something that is different in a column. */
+export type Difference = Difference_Serialize | Difference_Deserialize;
+
+/**  Something that is different in a column. */
+export type Difference_Deserialize = 
+/**  The type. */
+{ _tag: "Type"; 
+/**  In the open document. */
+here: Kind; 
+/**  In the other one. */
+there: Kind } | 
+/**  The formula, or whether there is one. */
+{ _tag: "Formula"; 
+/**  In the open document. */
+here?: Formula | null; 
+/**  In the other one. */
+there?: Formula | null } | 
+/**  What people call it. */
+{ _tag: "Label"; 
+/**  In the open document. */
+here: string; 
+/**  In the other one. */
+there: string } | 
+/**  A choice that only the other one offers. */
+{ _tag: "MissingChoice"; 
+/**  The choice. */
+choice: string; 
+/**  Its colours there. */
+colors: Colors_Deserialize } | 
+/**  A choice that only the open document offers. */
+{ _tag: "ExtraChoice"; 
+/**  The choice. */
+choice: string; 
+/**  Its colours here. */
+colors: Colors_Deserialize } | 
+/**  The colours of a choice. */
+{ _tag: "Colors"; 
+/**  The choice. */
+choice: string; 
+/**  In the open document. */
+here: Colors_Deserialize; 
+/**  In the other one. */
+there: Colors_Deserialize };
+
+/**  Something that is different in a column. */
+export type Difference_Serialize = 
+/**  The type. */
+{ _tag: "Type"; 
+/**  In the open document. */
+here: Kind; 
+/**  In the other one. */
+there: Kind } | 
+/**  The formula, or whether there is one. */
+{ _tag: "Formula"; 
+/**  In the open document. */
+here: Formula | null; 
+/**  In the other one. */
+there: Formula | null } | 
+/**  What people call it. */
+{ _tag: "Label"; 
+/**  In the open document. */
+here: string; 
+/**  In the other one. */
+there: string } | 
+/**  A choice that only the other one offers. */
+{ _tag: "MissingChoice"; 
+/**  The choice. */
+choice: string; 
+/**  Its colours there. */
+colors: Colors_Serialize } | 
+/**  A choice that only the open document offers. */
+{ _tag: "ExtraChoice"; 
+/**  The choice. */
+choice: string; 
+/**  Its colours here. */
+colors: Colors_Serialize } | 
+/**  The colours of a choice. */
+{ _tag: "Colors"; 
+/**  The choice. */
+choice: string; 
+/**  In the open document. */
+here: Colors_Serialize; 
+/**  In the other one. */
+there: Colors_Serialize };
+
+/**  A Grist document, as far as this app is concerned. */
+export type Document = Document_Serialize | Document_Deserialize;
+
+/**  A Grist document, as far as this app is concerned. */
+export type Document_Deserialize = {
+	/**  The name of the file, without ".grist". */
+	name: string,
+	/**  Its tables, in the order in which they were made. Those of Grist itself are left out. */
+	tables: Table_Deserialize[],
+};
+
+/**  A Grist document, as far as this app is concerned. */
+export type Document_Serialize = {
+	/**  The name of the file, without ".grist". */
+	name: string,
+	/**  Its tables, in the order in which they were made. Those of Grist itself are left out. */
+	tables: Table_Serialize[],
+};
+
+/**  Why a formula cannot work. */
+export type Fault = 
+/**  It is not Python. */
+{ _tag: "Syntax"; 
+/**  Where, starting with 1. */
+line: number; 
+/**  What is wrong. */
+message: string } | 
+/**  Its last line has no value, and nothing returns one. */
+{ _tag: "NoResult"; 
+/**  The last line. */
+line: number } | 
+/**  A table has no such column. */
+{ _tag: "UnknownColumn"; 
+/**  Where, starting with 1. */
+line: number; 
+/**  The table. */
+table: string; 
+/**  The column that it does not have. */
+column: string } | 
+/**  There is no table, function or variable with this name. */
+{ _tag: "UnknownName"; 
+/**  Where, starting with 1. */
+line: number; 
+/**  The name. */
+name: string } | 
+/**  It asks a table for a column. Only its rows have values. */
+{ _tag: "NoRows"; 
+/**  Where, starting with 1. */
+line: number; 
+/**  The table. */
+table: string; 
+/**  The column. */
+column: string } | 
+/**  It assigns to a column, probably instead of comparing. */
+{ _tag: "Assigns"; 
+/**  Where, starting with 1. */
+line: number } | 
+/**  It needs its own result, through these columns. */
+{ _tag: "Circular"; 
+/**  The columns from the one that it reads to itself. */
+through: ColumnName[] } | 
+/**  It is so long that it was not read. */
+{ _tag: "TooLong" };
+
+/**  What calculates a column. */
+export type Formula = {
+	/**  The formula, in Python. */
+	code: string,
+	/**  When it is calculated. */
+	runs: Runs,
+};
+
+/**  A formula. */
+export type FormulaReview = FormulaReview_Serialize | FormulaReview_Deserialize;
+
+/**  A formula. */
+export type FormulaReview_Deserialize = {
+	/**  The column that it calculates. */
+	column: ColumnName,
+	/**  What people call it. */
+	label: string,
+	/**  The formula. */
+	code: string,
+	/**  When it runs. */
+	runs: Runs,
+	/**  About how long it takes for all rows, or for a new one if it runs on a trigger. */
+	milliseconds: number,
+	/**  The same as a word. */
+	weight: Weight,
+	/**  In how many rows it failed when Grist calculated it last. */
+	errors: number,
+	/**  The columns that it reads. */
+	reads: Read[],
+	/**  Why it cannot work. */
+	faults: Fault[],
+	/**  What takes time in it. */
+	slow: Slow_Deserialize[],
+};
+
+/**  A formula. */
+export type FormulaReview_Serialize = {
+	/**  The column that it calculates. */
+	column: ColumnName,
+	/**  What people call it. */
+	label: string,
+	/**  The formula. */
+	code: string,
+	/**  When it runs. */
+	runs: Runs,
+	/**  About how long it takes for all rows, or for a new one if it runs on a trigger. */
+	milliseconds: number,
+	/**  The same as a word. */
+	weight: Weight,
+	/**  In how many rows it failed when Grist calculated it last. */
+	errors: number,
+	/**  The columns that it reads. */
+	reads: Read[],
+	/**  Why it cannot work. */
+	faults: Fault[],
+	/**  What takes time in it. */
+	slow: Slow_Serialize[],
+};
+
+/**  Which values belong in a column. */
+export type Kind = 
+/**  Any value. */
+{ _tag: "Any" } | 
+/**  Text. */
+{ _tag: "Text" } | 
+/**  A number, with or without decimals. */
+{ _tag: "Numeric" } | 
+/**  A number without decimals. */
+{ _tag: "Integer" } | 
+/**  Yes or no. */
+{ _tag: "Toggle" } | 
+/**  A day. */
+{ _tag: "Date" } | 
+/**  A day and a time. */
+{ _tag: "DateTime" } | 
+/**  One of the choices of the column. */
+{ _tag: "Choice" } | 
+/**  Several of the choices of the column. */
+{ _tag: "ChoiceList" } | 
+/**  A row of another table. */
+{ _tag: "Reference"; 
+/**  The other table. */
+table: string } | 
+/**  Several rows of another table. */
+{ _tag: "ReferenceList"; 
+/**  The other table. */
+table: string } | 
+/**  Files. */
+{ _tag: "Attachments" } | 
+/**  Something that this app does not know. */
+{ _tag: "Unknown"; 
+/**  What Grist calls it. */
+name: string };
+
+/**  One table depends on another one. */
+export type Link = {
+	/**  The table that depends. */
+	from: string,
+	/**  The table that it depends on. */
+	to: string,
+	/**  Columns that refer to its rows. */
+	references: string[],
+	/**  Columns whose formula reads it. */
+	formulas: string[],
+};
+
+/**  A value that is not a choice. */
+export type Missing = {
+	/**  The value. */
+	text: string,
+	/**  How many rows have it. */
+	rows: number,
+	/**  Pages with choices of their own that miss it, if the column offers it. Otherwise empty. */
+	pages: string[],
+};
+
+/**  Why a document cannot be opened. */
+export type OpenError = 
+/**  There is no such file. */
+{ _tag: "Missing" } | 
+/**  It is something else. */
+{ _tag: "NotGrist" } | 
+/**  Grist changes older documents when it opens them. */
+{ _tag: "TooOld" } | 
+/**  The file cannot be read, or its structure is unknown. */
+{ _tag: "Unreadable"; 
+/**  What went wrong. */
+message: string };
+
+/**  A page with settings of its own for a column. */
+export type Page = {
+	/**  Its row in Grist's list of fields. */
+	id: number,
+	/**  What people call the page. */
+	title: string,
+	/**  Used instead of the options of the column. */
+	options: string,
+};
+
+/**  What all texts of a column have in common. */
+export type Pattern = 
+/**  They are numbers. */
+"Numbers" | 
+/**  They are dates. */
+"Dates" | 
+/**  They repeat a few short texts. */
+"Repeats";
+
+/**  How a formula gets to a value. Later ones are more work, and change more often. */
+export type Reach = 
+/**  It is in the same row. */
+"Row" | 
+/**  The row refers to the row that it is in. */
+"Reference" | 
+/**  By looking for rows with certain values. */
+"Lookup" | 
+/**  By going through all rows of a table. */
+"Table";
+
+/**  A column that a formula reads. */
+export type Read = {
+	/**  The column. */
+	column: ColumnName,
+	/**  How it gets there. */
+	reach: Reach,
+};
+
+/**  What someone should know about a document. */
+export type Review = Review_Serialize | Review_Deserialize;
+
+/**  What someone should know about a document. */
+export type Review_Deserialize = {
+	/**  Every table. */
+	tables: TableReview_Deserialize[],
+	/**  How tables depend on each other. Summary tables only depend on the table that they sum up. */
+	links: Link[],
+	/**  Every column with choices, except for copies in summary tables, which follow the original. */
+	choices: ChoicesReview_Deserialize[],
+	/**  Every formula, with the heaviest first. */
+	formulas: FormulaReview_Deserialize[],
+};
+
+/**  What someone should know about a document. */
+export type Review_Serialize = {
+	/**  Every table. */
+	tables: TableReview_Serialize[],
+	/**  How tables depend on each other. Summary tables only depend on the table that they sum up. */
+	links: Link[],
+	/**  Every column with choices, except for copies in summary tables, which follow the original. */
+	choices: ChoicesReview_Serialize[],
+	/**  Every formula, with the heaviest first. */
+	formulas: FormulaReview_Serialize[],
+};
+
+/**  What a column is there for. */
+export type Role = 
+/**  Someone made it, and Grist shows it. */
+"Content" | 
+/**  Grist made it, to decide whether a conditional style applies. */
+"Style";
+
+/**  When a formula is calculated. */
+export type Runs = 
+/**  Whenever something changes that it reads, for each row. */
+"Always" | 
+/**  Once for a new row, or when chosen columns change. People can overwrite the result. */
+"OnTrigger";
+
+/**  Why nothing was saved. */
+export type SaveError = 
+/**  Another program would overwrite the changes. */
+{ _tag: "OpenElsewhere" } | 
+/**  The document does not allow the changes any more. */
+{ _tag: "Refused"; 
+/**  Which one, and why. */
+reason: ChangeError } | 
+/**  The document cannot be opened any more. */
+{ _tag: "CannotOpen"; 
+/**  Why. */
+reason: OpenError } | 
+/**  The file or the copy cannot be written. */
+{ _tag: "Failed"; 
+/**  What went wrong. */
+message: string };
+
+/**  A saved document. */
+export type Saved = {
+	/**  The name of the copy without the changes, in the same folder. */
+	backup: string,
+};
+
+/**  What takes time in a formula. */
+export type Slow = Slow_Serialize | Slow_Deserialize;
+
+/**  What takes time in a formula. */
+export type Slow_Deserialize = 
+/**  It goes through a whole table, for each row. Each change there calculates all rows again. */
+{ _tag: "WholeTable"; 
+/**  Where, starting with 1. */
+line: number; 
+/**  The table. */
+table: string; 
+/**  How many rows it has. */
+rows: number; 
+/**  What finds the same rows directly. */
+lookup?: string | null } | 
+/**  It looks something up in a loop. */
+{ _tag: "LookupInLoop"; 
+/**  Where, starting with 1. */
+line: number; 
+/**  In which table. */
+table: string; 
+/**  About how often for each row. */
+times: number } | 
+/**  It looks up the same thing again, instead of keeping it in a variable. */
+{ _tag: "RepeatedLookup"; 
+/**  Where it does so again, starting with 1. */
+line: number; 
+/**  The lookup. */
+lookup: string } | 
+/**  Each row needs the result of another one, so they are calculated one after the other. */
+{ _tag: "Waits"; 
+/**  Where, starting with 1. */
+line: number } | 
+/**  It depends on the time, so Grist calculates it again and again. */
+{ _tag: "Clock"; 
+/**  Where, starting with 1. */
+line: number } | 
+/**  It asks a server. */
+{ _tag: "Network"; 
+/**  Where, starting with 1. */
+line: number } | 
+/**  It reads each column of a row, so it depends on all of them. */
+{ _tag: "WholeRecord"; 
+/**  Where, starting with 1. */
+line: number } | 
+/**  A function of Grist that is slow compared to others. */
+{ _tag: "Function"; 
+/**  Where, starting with 1. */
+line: number; 
+/**  Its name. */
+name: string };
+
+/**  What takes time in a formula. */
+export type Slow_Serialize = 
+/**  It goes through a whole table, for each row. Each change there calculates all rows again. */
+{ _tag: "WholeTable"; 
+/**  Where, starting with 1. */
+line: number; 
+/**  The table. */
+table: string; 
+/**  How many rows it has. */
+rows: number; 
+/**  What finds the same rows directly. */
+lookup: string | null } | 
+/**  It looks something up in a loop. */
+{ _tag: "LookupInLoop"; 
+/**  Where, starting with 1. */
+line: number; 
+/**  In which table. */
+table: string; 
+/**  About how often for each row. */
+times: number } | 
+/**  It looks up the same thing again, instead of keeping it in a variable. */
+{ _tag: "RepeatedLookup"; 
+/**  Where it does so again, starting with 1. */
+line: number; 
+/**  The lookup. */
+lookup: string } | 
+/**  Each row needs the result of another one, so they are calculated one after the other. */
+{ _tag: "Waits"; 
+/**  Where, starting with 1. */
+line: number } | 
+/**  It depends on the time, so Grist calculates it again and again. */
+{ _tag: "Clock"; 
+/**  Where, starting with 1. */
+line: number } | 
+/**  It asks a server. */
+{ _tag: "Network"; 
+/**  Where, starting with 1. */
+line: number } | 
+/**  It reads each column of a row, so it depends on all of them. */
+{ _tag: "WholeRecord"; 
+/**  Where, starting with 1. */
+line: number } | 
+/**  A function of Grist that is slow compared to others. */
+{ _tag: "Function"; 
+/**  Where, starting with 1. */
+line: number; 
+/**  Its name. */
+name: string };
+
 /**  A [`StoreError`] in a form the frontend can receive. */
 export type StorageError = { _tag: "StorageError"; message: string };
+
+/**  A table. */
+export type Table = Table_Serialize | Table_Deserialize;
+
+/**  How two tables differ. */
+export type TableComparison = TableComparison_Serialize | TableComparison_Deserialize;
+
+/**  How two tables differ. */
+export type TableComparison_Deserialize = {
+	/**  Which tables these are. */
+	tables: TablePair,
+	/**  Columns that only the table in the open document has. */
+	only_here: string[],
+	/**  Columns that only the other table has. */
+	only_there: string[],
+	/**  Columns that both have, if they are different. */
+	columns: ColumnComparison_Deserialize[],
+};
+
+/**  How two tables differ. */
+export type TableComparison_Serialize = {
+	/**  Which tables these are. */
+	tables: TablePair,
+	/**  Columns that only the table in the open document has. */
+	only_here: string[],
+	/**  Columns that only the other table has. */
+	only_there: string[],
+	/**  Columns that both have, if they are different. */
+	columns: ColumnComparison_Serialize[],
+};
+
+/**  Two tables with different names that belong together. */
+export type TablePair = {
+	/**  The table in the open document. */
+	here: string,
+	/**  The table in the other one. */
+	there: string,
+};
+
+/**  A table. */
+export type TableReview = TableReview_Serialize | TableReview_Deserialize;
+
+/**  A table. */
+export type TableReview_Deserialize = {
+	/**  What formulas call it. */
+	name: string,
+	/**  What people call it. */
+	title: string,
+	/**  How many rows it has. */
+	rows: number,
+	/**  The table that it sums up, if it is a summary table. */
+	summarizes?: string | null,
+	/**  Its columns. */
+	columns: ColumnReview_Deserialize[],
+};
+
+/**  A table. */
+export type TableReview_Serialize = {
+	/**  What formulas call it. */
+	name: string,
+	/**  What people call it. */
+	title: string,
+	/**  How many rows it has. */
+	rows: number,
+	/**  The table that it sums up, if it is a summary table. */
+	summarizes: string | null,
+	/**  Its columns. */
+	columns: ColumnReview_Serialize[],
+};
+
+/**  A table. */
+export type Table_Deserialize = {
+	/**  What formulas call it. */
+	name: string,
+	/**  What people call it. */
+	title: string,
+	/**  How many rows it has. */
+	rows: number,
+	/**  The table that it sums up, if it is a summary table. */
+	summarizes?: string | null,
+	/**  Its columns, in the order in which Grist shows them. */
+	columns: Column_Deserialize[],
+};
+
+/**  A table. */
+export type Table_Serialize = {
+	/**  What formulas call it. */
+	name: string,
+	/**  What people call it. */
+	title: string,
+	/**  How many rows it has. */
+	rows: number,
+	/**  The table that it sums up, if it is a summary table. */
+	summarizes: string | null,
+	/**  Its columns, in the order in which Grist shows them. */
+	columns: Column_Serialize[],
+};
+
+/**  A text, and how often it is there. */
+export type Text = {
+	/**  The text. */
+	text: string,
+	/**  The number of rows that have it. */
+	rows: number,
+};
+
+/**  How much time a formula takes for all rows. */
+export type Weight = 
+/**  Less than 0.1 seconds. */
+"Light" | 
+/**  Less than a second. */
+"Moderate" | 
+/**  A second or more. */
+"Heavy";
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {

@@ -3,6 +3,7 @@ import type { HttpClient } from "effect/http";
 import type { KeyValueStore } from "effect/persistence";
 
 import type { Backend } from "./backend.ts";
+import type { Documents } from "./documents.ts";
 import type { Notifications } from "./notifications.ts";
 
 /**
@@ -12,6 +13,7 @@ import type { Notifications } from "./notifications.ts";
  */
 export type Platform =
   | Backend
+  | Documents
   | HttpClient.HttpClient
   | KeyValueStore.KeyValueStore
   | Notifications;

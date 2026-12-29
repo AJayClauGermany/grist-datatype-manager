@@ -49,7 +49,7 @@ pub enum SaveError {
     },
     /// The document cannot be opened any more.
     #[error("{reason}")]
-    NotOpened {
+    CannotOpen {
         /// Why.
         reason: OpenError,
     },
@@ -63,7 +63,7 @@ pub enum SaveError {
 
 impl From<OpenError> for SaveError {
     fn from(reason: OpenError) -> Self {
-        Self::NotOpened { reason }
+        Self::CannotOpen { reason }
     }
 }
 

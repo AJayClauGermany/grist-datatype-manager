@@ -6,13 +6,13 @@
 use std::time::Duration;
 
 /// Starting a formula, and storing its result.
-pub(super) const CELL: f64 = 2.0;
+pub(super) const CELL: f64 = 1.8;
 /// Reading a column of a row.
-pub(super) const READ: f64 = 0.8;
+pub(super) const READ: f64 = 0.6;
 /// Turning a reference into a row.
-pub(super) const REFERENCE: f64 = 0.4;
+pub(super) const REFERENCE: f64 = 0.6;
 /// Reading a column of many rows, for each of them.
-pub(super) const READ_MANY: f64 = 0.6;
+pub(super) const READ_MANY: f64 = 0.3;
 /// Going on to the next row or entry.
 pub(super) const STEP: f64 = 0.2;
 /// Finding rows by their values.
@@ -24,7 +24,7 @@ pub(super) const CALL: f64 = 0.3;
 /// Calling a function such as `SUM`, which looks at each value.
 pub(super) const STATISTIC: f64 = 5.0;
 /// Looking at one value there.
-pub(super) const STATISTIC_STEP: f64 = 0.5;
+pub(super) const STATISTIC_STEP: f64 = 0.3;
 /// `NOW` or `TODAY`.
 pub(super) const CLOCK: f64 = 20.0;
 /// `DATEVALUE`, which tries many ways to write a date.

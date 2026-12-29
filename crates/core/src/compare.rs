@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    change::Change,
+    change::{Change, ChangeError},
     document::{Column, ColumnName, Document, Formula, Kind, Role, Table},
     options::{Colors, Options},
 };
@@ -112,9 +112,24 @@ pub enum Difference {
     },
 }
 
-/// Compares the open document with another one, or only two of their tables.
-#[must_use]
-pub fn compare(here: &Document, there: &Document, tables: Option<&TablePair>) -> Comparison {
+/// Compares the open document, as it will be after these changes, with another one or with itself.
+/// If two tables are given, compares only those.
+///
+/// # Errors
+///
+/// Fails if a change does not fit the document.
+#[tracing::instrument(skip_all)]
+pub fn compare(
+    document: &Document,
+    changes: &[Change],
+    other: Option<&Document>,
+    tables: Option<&TablePair>,
+) -> Result<Comparison, ChangeError> {
+    let here = document.apply(changes)?;
+    Ok(compare_results(&here, other.unwrap_or(&here), tables))
+}
+
+fn compare_results(here: &Document, there: &Document, tables: Option<&TablePair>) -> Comparison {
     if let Some(pair) = tables {
         return Comparison {
             only_here: Vec::new(),
@@ -298,7 +313,7 @@ mod tests {
     fn difference(here: Column, there: Column) -> Vec<Difference> {
         let here = document(vec![("Projects", vec![here])]);
         let there = document(vec![("Projects", vec![there])]);
-        let tables = compare(&here, &there, None).tables;
+        let tables = compare_results(&here, &there, None).tables;
         tables
             .into_iter()
             .flat_map(|table| table.columns)
@@ -314,7 +329,7 @@ mod tests {
         )]);
         let there = document(vec![("Projects", vec![status("Blocked", &green())])]);
 
-        let comparison = compare(&here, &there, None);
+        let comparison = compare_results(&here, &there, None);
         let [found] = comparison.tables[0].columns.as_slice() else {
             panic!("one column is different");
         };
@@ -338,7 +353,7 @@ mod tests {
         );
 
         let after = here.apply(&found.changes).expect("possible");
-        let left = compare(&after, &there, None);
+        let left = compare_results(&after, &there, None);
         assert_eq!(left.tables[0].columns[0].changes, []);
         assert_eq!(left.tables[0].columns[0].differences.len(), 1);
     }
@@ -349,7 +364,7 @@ mod tests {
             "Projects",
             vec![status("Paused", &green()), formula("Late", "$Due < NOW()")],
         )]);
-        let comparison = compare(&document, &document.clone(), None);
+        let comparison = compare_results(&document, &document.clone(), None);
         assert_eq!(
             comparison,
             Comparison {
@@ -388,7 +403,7 @@ mod tests {
             here: "Tasks".to_owned(),
             there: "Tasks_2025".to_owned(),
         };
-        let comparison = compare(&document, &document, Some(&tables));
+        let comparison = compare_results(&document, &document, Some(&tables));
         assert_eq!(comparison.tables[0].only_here, ["Day"]);
         assert_eq!(comparison.tables[0].columns, []);
         assert_eq!(name("Tasks.Day").to_string(), "Tasks.Day");
@@ -398,7 +413,7 @@ mod tests {
     fn lists_tables_that_only_one_has() {
         let here = document(vec![("Projects", vec![]), ("Tasks", vec![])]);
         let there = document(vec![("Tasks", vec![]), ("People", vec![])]);
-        let comparison = compare(&here, &there, None);
+        let comparison = compare_results(&here, &there, None);
         assert_eq!(comparison.only_here, ["Projects"]);
         assert_eq!(comparison.only_there, ["People"]);
     }

@@ -8,6 +8,7 @@ Svelte shows the interface, and Rust does everything else: through Tauri on the 
 | ---------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | `crates/core`    | All application logic, with tests                                                   | Depend on the crates below, or use what browsers lack |
 | `crates/cli`     | Argument parsing and output. Quickest way to run core logic                         | Contain logic                                         |
+| `crates/grist`   | Reading Grist documents, and saving choices in them                                 | Write anything else, or depend on Tauri               |
 | `crates/storage` | Key-value storage: a JSON file, or SQLite with the `sqlite` feature                 | Depend on Tauri                                       |
 | `crates/desktop` | Tauri setup and one-line commands                                                   | Contain logic                                         |
 | `crates/env`     | Environment variables as a Rust type, generated from `.env.schema`                  | Be edited by hand, or used by the core                |
@@ -24,6 +25,7 @@ Svelte shows the interface, and Rust does everything else: through Tauri on the 
 | `KeyValueStore` | `localStorage`            | `app-storage`                      |
 | `HttpClient`    | `fetch`                   | `fetch` through Rust, without CORS |
 | `Notifications` | Notification API          | System notifications               |
+| `Documents`     | Samples, in memory        | `app-grist`                        |
 
 `contract.ts` describes how a platform must behave, and `mask e2e` checks it in the real thing. To add a capability, add it to `platform.ts`, follow the type errors, and add a check to the contract.
 

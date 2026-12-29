@@ -1,0 +1,913 @@
+{
+  "name": "studio",
+  "tables": [
+    {
+      "name": "People",
+      "title": "People",
+      "rows": 3,
+      "summarizes": null,
+      "columns": [
+        {
+          "id": 6,
+          "name": "Name",
+          "label": "Name",
+          "role": "Content",
+          "kind": {
+            "_tag": "Text"
+          },
+          "formula": null,
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 3,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 7,
+          "name": "Role",
+          "label": "Role",
+          "role": "Content",
+          "kind": {
+            "_tag": "Choice"
+          },
+          "formula": null,
+          "options": "{\"widget\":\"TextBox\",\"alignment\":\"left\",\"choices\":[\"Writer\",\"Editor\",\"Designer\"],\"choiceOptions\":{\"Writer\":{\"fillColor\":\"#CEE2FF\",\"textColor\":\"#11007D\"},\"Editor\":{\"fillColor\":\"#FFD5B5\",\"textColor\":\"#7A3E00\",\"fontBold\":true}}}",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 3,
+            "entries": 0,
+            "texts": [
+              {
+                "text": "Editor",
+                "rows": 1
+              },
+              {
+                "text": "Photographer",
+                "rows": 1
+              },
+              {
+                "text": "Writer",
+                "rows": 1
+              }
+            ],
+            "pattern": null
+          }
+        },
+        {
+          "id": 8,
+          "name": "Rate",
+          "label": "Rate",
+          "role": "Content",
+          "kind": {
+            "_tag": "Numeric"
+          },
+          "formula": null,
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 3,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 9,
+          "name": "Hours",
+          "label": "Hours",
+          "role": "Content",
+          "kind": {
+            "_tag": "Numeric"
+          },
+          "formula": {
+            "code": "SUM(Tasks.lookupRecords(Assignee=$Name).Hours)",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 3,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 10,
+          "name": "Cost",
+          "label": "Cost",
+          "role": "Content",
+          "kind": {
+            "_tag": "Numeric"
+          },
+          "formula": {
+            "code": "$Hours * $Rate",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 3,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "title": "Projects",
+      "rows": 5,
+      "summarizes": null,
+      "columns": [
+        {
+          "id": 12,
+          "name": "Title",
+          "label": "Title",
+          "role": "Content",
+          "kind": {
+            "_tag": "Text"
+          },
+          "formula": null,
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 5,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 13,
+          "name": "Status",
+          "label": "Status",
+          "role": "Content",
+          "kind": {
+            "_tag": "Choice"
+          },
+          "formula": null,
+          "options": "{\"widget\":\"TextBox\",\"alignment\":\"left\",\"choices\":[\"Planned\",\"Active\",\"Done\",\"Paused\",\"Archived\"],\"choiceOptions\":{\"Planned\":{\"fillColor\":\"#E8E8E8\",\"textColor\":\"#494949\"},\"Active\":{\"fillColor\":\"#CEE2FF\",\"textColor\":\"#11007D\"},\"Done\":{\"fillColor\":\"#FFF4A3\",\"textColor\":\"#5C4A00\"},\"Archived\":{\"fillColor\":\"#929299\",\"textColor\":\"#FFFFFF\"}}}",
+          "pages": [
+            {
+              "id": 26,
+              "title": "Projects",
+              "options": "{\"widget\":\"TextBox\",\"alignment\":\"left\",\"choices\":[\"Planned\",\"Active\",\"Done\"],\"choiceOptions\":{}}"
+            }
+          ],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 4,
+            "entries": 0,
+            "texts": [
+              {
+                "text": "Active",
+                "rows": 2
+              },
+              {
+                "text": "Archived",
+                "rows": 1
+              },
+              {
+                "text": "Done",
+                "rows": 1
+              },
+              {
+                "text": "Planned",
+                "rows": 1
+              }
+            ],
+            "pattern": null
+          }
+        },
+        {
+          "id": 14,
+          "name": "Owner",
+          "label": "Owner",
+          "role": "Content",
+          "kind": {
+            "_tag": "Reference",
+            "table": "People"
+          },
+          "formula": null,
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 1,
+            "distinct": 4,
+            "entries": 0,
+            "texts": [
+              {
+                "text": "Margaret",
+                "rows": 1
+              }
+            ],
+            "pattern": null
+          }
+        },
+        {
+          "id": 15,
+          "name": "Contributors",
+          "label": "Contributors",
+          "role": "Content",
+          "kind": {
+            "_tag": "ChoiceList"
+          },
+          "formula": null,
+          "options": "{\"widget\":\"TextBox\",\"alignment\":\"left\",\"choices\":[\"Ada\",\"Grace\",\"Linus\"],\"choiceOptions\":{\"Ada\":{\"fillColor\":\"#F2DDFF\",\"textColor\":\"#3B0060\"}}}",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 1,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 4,
+            "entries": 7,
+            "texts": [
+              {
+                "text": "Ada",
+                "rows": 2
+              },
+              {
+                "text": "Dennis",
+                "rows": 1
+              },
+              {
+                "text": "Grace",
+                "rows": 2
+              },
+              {
+                "text": "Linus",
+                "rows": 1
+              },
+              {
+                "text": "Margaret",
+                "rows": 1
+              }
+            ],
+            "pattern": null
+          }
+        },
+        {
+          "id": 16,
+          "name": "Year",
+          "label": "Year",
+          "role": "Content",
+          "kind": {
+            "_tag": "Text"
+          },
+          "formula": null,
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 4,
+            "entries": 0,
+            "texts": [],
+            "pattern": "Numbers"
+          }
+        },
+        {
+          "id": 17,
+          "name": "Due",
+          "label": "Due",
+          "role": "Content",
+          "kind": {
+            "_tag": "Date"
+          },
+          "formula": null,
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 5,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 18,
+          "name": "Open_Hours",
+          "label": "Open hours",
+          "role": "Content",
+          "kind": {
+            "_tag": "Numeric"
+          },
+          "formula": {
+            "code": "sum(t.Hours for t in Tasks.all if t.Project == rec and not t.Done)",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 1,
+            "misfits": 0,
+            "distinct": 4,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 19,
+          "name": "Late",
+          "label": "Late",
+          "role": "Content",
+          "kind": {
+            "_tag": "Toggle"
+          },
+          "formula": {
+            "code": "$Due and $Due < TODAY() and $Status != \"Archived\"",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 2,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 20,
+          "name": "Notes",
+          "label": "Notes",
+          "role": "Content",
+          "kind": {
+            "_tag": "Text"
+          },
+          "formula": null,
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 5,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 0,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 42,
+          "name": "gristHelper_ConditionalRule",
+          "label": "Style of Due",
+          "role": "Style",
+          "kind": {
+            "_tag": "Any"
+          },
+          "formula": {
+            "code": "$Late and any(t.Hours > 5 for t in Tasks.lookupRecords(Project=$id))",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 1,
+            "misfits": 0,
+            "distinct": 2,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "title": "Tasks",
+      "rows": 40,
+      "summarizes": null,
+      "columns": [
+        {
+          "id": 22,
+          "name": "Title",
+          "label": "Title",
+          "role": "Content",
+          "kind": {
+            "_tag": "Text"
+          },
+          "formula": null,
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 40,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 23,
+          "name": "Project",
+          "label": "Project",
+          "role": "Content",
+          "kind": {
+            "_tag": "Reference",
+            "table": "Projects"
+          },
+          "formula": null,
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 5,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 24,
+          "name": "Assignee",
+          "label": "Assignee",
+          "role": "Content",
+          "kind": {
+            "_tag": "Choice"
+          },
+          "formula": null,
+          "options": "{\"widget\":\"TextBox\",\"alignment\":\"left\",\"choices\":[\"Ada\",\"Grace\",\"Linus\"],\"choiceOptions\":{\"Ada\":{\"fillColor\":\"#F2DDFF\",\"textColor\":\"#3B0060\"}}}",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 5,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 4,
+            "entries": 0,
+            "texts": [
+              {
+                "text": "Ada",
+                "rows": 8
+              },
+              {
+                "text": "Grace",
+                "rows": 9
+              },
+              {
+                "text": "Linus",
+                "rows": 9
+              },
+              {
+                "text": "Margaret",
+                "rows": 9
+              }
+            ],
+            "pattern": null
+          }
+        },
+        {
+          "id": 25,
+          "name": "Hours",
+          "label": "Hours",
+          "role": "Content",
+          "kind": {
+            "_tag": "Numeric"
+          },
+          "formula": null,
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 1,
+            "distinct": 12,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 26,
+          "name": "Day",
+          "label": "Day",
+          "role": "Content",
+          "kind": {
+            "_tag": "Text"
+          },
+          "formula": null,
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 40,
+            "entries": 0,
+            "texts": [],
+            "pattern": "Dates"
+          }
+        },
+        {
+          "id": 27,
+          "name": "Done",
+          "label": "Done",
+          "role": "Content",
+          "kind": {
+            "_tag": "Toggle"
+          },
+          "formula": null,
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 2,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 28,
+          "name": "Weekday",
+          "label": "Weekday",
+          "role": "Content",
+          "kind": {
+            "_tag": "Any"
+          },
+          "formula": {
+            "code": "DATEVALUE($Day).strftime(\"%A\")",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 7,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 29,
+          "name": "Running_Total",
+          "label": "Running total",
+          "role": "Content",
+          "kind": {
+            "_tag": "Numeric"
+          },
+          "formula": {
+            "code": "(PREVIOUS(rec, order_by=\"Title\").Running_Total or 0) + $Hours",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 35,
+            "misfits": 0,
+            "distinct": 5,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 30,
+          "name": "Share",
+          "label": "Share",
+          "role": "Content",
+          "kind": {
+            "_tag": "Numeric"
+          },
+          "formula": {
+            "code": "$Hours / SUM(Tasks.lookupRecords(Project=$Project).Hours)",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 1,
+            "misfits": 0,
+            "distinct": 39,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 31,
+          "name": "Cost",
+          "label": "Cost",
+          "role": "Content",
+          "kind": {
+            "_tag": "Numeric"
+          },
+          "formula": {
+            "code": "$Hourz * People.lookupOne(Name=$Assignee).Rate",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 40,
+            "misfits": 0,
+            "distinct": 0,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 32,
+          "name": "Created_By",
+          "label": "Created by",
+          "role": "Content",
+          "kind": {
+            "_tag": "Text"
+          },
+          "formula": {
+            "code": "user.Name",
+            "runs": "OnTrigger"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 1,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks_summary_Assignee",
+      "title": "Tasks_summary_Assignee",
+      "rows": 5,
+      "summarizes": "Tasks",
+      "columns": [
+        {
+          "id": 35,
+          "name": "Assignee",
+          "label": "Assignee",
+          "role": "Content",
+          "kind": {
+            "_tag": "Choice"
+          },
+          "formula": null,
+          "options": "{\"widget\": \"TextBox\", \"alignment\": \"left\", \"choices\": [\"Ada\", \"Grace\", \"Linus\"], \"choiceOptions\": {\"Ada\": {\"fillColor\": \"#F2DDFF\", \"textColor\": \"#3B0060\"}}}",
+          "pages": [],
+          "copies": {
+            "table": "Tasks",
+            "column": "Assignee"
+          },
+          "cells": {
+            "empty": 1,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 4,
+            "entries": 0,
+            "texts": [
+              {
+                "text": "Ada",
+                "rows": 1
+              },
+              {
+                "text": "Grace",
+                "rows": 1
+              },
+              {
+                "text": "Linus",
+                "rows": 1
+              },
+              {
+                "text": "Margaret",
+                "rows": 1
+              }
+            ],
+            "pattern": null
+          }
+        },
+        {
+          "id": 36,
+          "name": "group",
+          "label": "group",
+          "role": "Content",
+          "kind": {
+            "_tag": "ReferenceList",
+            "table": "Tasks"
+          },
+          "formula": {
+            "code": "table.getSummarySourceGroup(rec)",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 5,
+            "entries": 40,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 37,
+          "name": "count",
+          "label": "count",
+          "role": "Content",
+          "kind": {
+            "_tag": "Integer"
+          },
+          "formula": {
+            "code": "len($group)",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 3,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 38,
+          "name": "Hours",
+          "label": "Hours",
+          "role": "Content",
+          "kind": {
+            "_tag": "Numeric"
+          },
+          "formula": {
+            "code": "SUM($group.Hours)",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 0,
+            "misfits": 0,
+            "distinct": 5,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 39,
+          "name": "Running_Total",
+          "label": "Running total",
+          "role": "Content",
+          "kind": {
+            "_tag": "Numeric"
+          },
+          "formula": {
+            "code": "SUM($group.Running_Total)",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 5,
+            "misfits": 0,
+            "distinct": 0,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 40,
+          "name": "Share",
+          "label": "Share",
+          "role": "Content",
+          "kind": {
+            "_tag": "Numeric"
+          },
+          "formula": {
+            "code": "SUM($group.Share)",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 1,
+            "misfits": 0,
+            "distinct": 4,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        },
+        {
+          "id": 41,
+          "name": "Cost",
+          "label": "Cost",
+          "role": "Content",
+          "kind": {
+            "_tag": "Numeric"
+          },
+          "formula": {
+            "code": "SUM($group.Cost)",
+            "runs": "Always"
+          },
+          "options": "",
+          "pages": [],
+          "copies": null,
+          "cells": {
+            "empty": 0,
+            "errors": 5,
+            "misfits": 0,
+            "distinct": 0,
+            "entries": 0,
+            "texts": [],
+            "pattern": null
+          }
+        }
+      ]
+    }
+  ]
+}

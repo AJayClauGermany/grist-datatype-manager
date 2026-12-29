@@ -1,10 +1,14 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
+  import { Session, setSession } from "#lib/document/session.svelte.ts";
+  import Start from "#lib/document/Start.svelte";
+  import Workspace from "#lib/document/Workspace.svelte";
   import { Backend } from "#lib/platform/backend.ts";
   import { getRuntime } from "#lib/runtime.ts";
 
   const runtime = getRuntime();
+  const session = setSession(new Session(runtime));
 
   let version = $state("");
 
@@ -13,9 +17,8 @@
   });
 </script>
 
-<main class="mx-auto max-w-2xl p-8">
-  <h1 class="mb-6 text-3xl font-semibold tracking-tight">Grist Datatype Manager</h1>
-  {#if version !== ""}
-    <p class="text-muted-foreground mt-6 text-sm">Version {version}</p>
-  {/if}
-</main>
+{#if session.opened === undefined}
+  <Start {version} />
+{:else}
+  <Workspace opened={session.opened} />
+{/if}

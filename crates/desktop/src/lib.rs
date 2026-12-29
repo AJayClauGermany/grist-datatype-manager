@@ -6,6 +6,7 @@ compile_error!(
 );
 
 mod commands;
+mod documents;
 mod storage;
 
 use std::path::{Path, PathBuf};
@@ -25,6 +26,12 @@ fn ipc() -> Builder<tauri::Wry> {
         .error_handling(ErrorHandlingMode::Result)
         .commands(collect_commands![
             commands::about,
+            commands::review,
+            commands::amend,
+            commands::compare,
+            documents::document_choose,
+            documents::document_read,
+            documents::document_save,
             storage::storage_get,
             storage::storage_set,
             storage::storage_remove,
@@ -75,6 +82,7 @@ pub fn run() -> tauri::Result<()> {
     );
 
     builder
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {

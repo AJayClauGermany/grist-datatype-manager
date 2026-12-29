@@ -135,7 +135,7 @@ If the crate needs a system library or must stay out of other crates, these file
 
 ## Servers on the same computer
 
-The desktop app may call every HTTPS address, but `http://localhost` only during development. For a tool that people run themselves, such as Ollama, add its address to `crates/desktop/capabilities/default.json`: `{ "url": "http://localhost:11434/*" }`.
+The desktop app may call no address, except for `http://localhost` during development. For a server, or a tool that people run themselves, such as Ollama, add its address to `crates/desktop/capabilities/default.json`: `{ "url": "http://localhost:11434/*" }`.
 
 ## Another interface in Rust
 

@@ -15,7 +15,7 @@ The app SHALL list the columns that a formula reads, and how it reaches them: in
 
 ### Requirement: Find formulas that cannot work
 
-The app SHALL say in which line a formula has a mistake: its syntax is wrong, it names a table or column that does not exist, it has no result, it assigns to a column, or it reads itself. It SHALL also say in how many rows the last result was an error.
+The app SHALL say in which line a formula has a mistake: its syntax is wrong, it names a table, column or function that does not exist, it has no result, it assigns to a column, or it reads itself. It SHALL also say in how many rows the last result was an error.
 
 #### Scenario: A column that does not exist
 

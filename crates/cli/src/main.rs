@@ -1,6 +1,9 @@
-//! Command-line interface to `app-core`.
+//! Command-line interface to `app-core` and `app-grist`.
 
-use std::io::{self, Write as _};
+use std::{
+    io::{self, Write as _},
+    path::PathBuf,
+};
 
 use clap::{Parser, Subcommand};
 use tracing_subscriber::{EnvFilter, filter::LevelFilter, fmt::format::FmtSpan};
@@ -17,6 +20,16 @@ struct Cli {
 enum Command {
     /// Say which version this is.
     About,
+    /// Print what a Grist document consists of, as JSON. Never changes it.
+    Read {
+        /// The document, such as "studio.grist".
+        file: PathBuf,
+    },
+    /// Print what to look at in a Grist document, as JSON. Never changes it.
+    Review {
+        /// The document, such as "studio.grist".
+        file: PathBuf,
+    },
 }
 
 fn main() -> anyhow::Result<()> {
@@ -36,6 +49,13 @@ fn main() -> anyhow::Result<()> {
 
     match command {
         Command::About => writeln!(io::stdout(), "{}", app_core::about().version)?,
+        Command::Read { file } => print(&app_grist::read(&file)?)?,
+        Command::Review { file } => print(&app_core::review(&app_grist::read(&file)?, &[])?)?,
     }
+    Ok(())
+}
+
+fn print(result: &impl serde::Serialize) -> anyhow::Result<()> {
+    writeln!(io::stdout(), "{}", serde_json::to_string_pretty(result)?)?;
     Ok(())
 }

@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    change::{Change, ChangeError},
     document::{Column, ColumnName, Document, Kind, Pattern, Role, Runs, Table, Text},
     formula::{Analysis, Fault, Reach, Slow, analyze, whole, with_room},
     options::{Colors, Options},
@@ -185,10 +186,17 @@ pub struct Read {
     pub reach: Reach,
 }
 
-/// Reviews a document.
-#[must_use]
+/// Reviews a document as it will be after these changes.
+///
+/// # Errors
+///
+/// Fails if a change does not fit the document.
 #[tracing::instrument(skip_all)]
-pub fn review(document: &Document) -> Review {
+pub fn review(document: &Document, changes: &[Change]) -> Result<Review, ChangeError> {
+    Ok(review_result(&document.apply(changes)?))
+}
+
+fn review_result(document: &Document) -> Review {
     let analyses = with_room(|| analyses(document));
     let mut read_by = HashMap::<_, Vec<_>>::new();
     let mut mentions = HashMap::<_, Vec<_>>::new();
@@ -473,7 +481,7 @@ mod tests {
     };
 
     fn reviewed(tables: Vec<(&str, Vec<Column>)>) -> Review {
-        review(&document(tables))
+        review_result(&document(tables))
     }
 
     #[test]
@@ -650,7 +658,7 @@ mod tests {
         ]);
         document.tables[0].rows = 1000;
         document.tables[1].rows = 4000;
-        let review = review(&document);
+        let review = review_result(&document);
         let weights: Vec<_> = review
             .formulas
             .iter()

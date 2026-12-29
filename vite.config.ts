@@ -6,6 +6,7 @@ export default defineConfig({
     ignorePatterns: [
       "**/bindings.ts",
       "**/wasm/app_wasm*",
+      "web/src/lib/platform/web/samples/**",
       "**/.sqlx/**",
       "web/src/lib/platform/env.ts",
       "docs/rules.d.ts",
@@ -107,7 +108,7 @@ export default defineConfig({
         },
       },
       {
-        files: ["web/src/main.ts", "**/*.test.ts"],
+        files: ["web/src/main.ts", "web/src/lib/testing/**", "**/*.test.ts"],
         // The linter cannot see the types of imported `.svelte` files; `svelte-check` can.
         rules: {
           "typescript/no-unsafe-argument": "off",

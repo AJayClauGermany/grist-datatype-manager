@@ -1,6 +1,7 @@
 import { Effect, Layer } from "effect";
 import { HttpClient, HttpClientError } from "effect/http";
 
+import { Documents } from "../platform/documents.ts";
 import { Notifications, NotificationsBlocked } from "../platform/notifications.ts";
 import type { Platform, PlatformLayer } from "../platform/platform.ts";
 
@@ -12,6 +13,13 @@ const scenarios = {
   "notifications-blocked": Layer.succeed(Notifications, {
     send: () => Effect.fail(new NotificationsBlocked()),
   }),
+  "open-elsewhere": Layer.effect(
+    Documents,
+    Effect.map(Documents, (documents) => ({
+      ...documents,
+      save: () => Effect.fail({ _tag: "OpenElsewhere" } as const),
+    })),
+  ),
   offline: Layer.succeed(
     HttpClient.HttpClient,
     HttpClient.make((request) =>

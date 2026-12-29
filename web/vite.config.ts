@@ -31,6 +31,8 @@ export default defineConfig({
     // Shows the page's errors and warnings in the terminal. Vite only does so by itself for agents.
     forwardConsole: true,
   },
+  // Vite would find these later, and then load the tests again while they run.
+  optimizeDeps: { include: ["@testing-library/user-event", "cn"] },
   // A real browser, because others have no layout, so editors, canvases and scrolling do not work.
   test: {
     include: ["src/**/*.test.ts"],
