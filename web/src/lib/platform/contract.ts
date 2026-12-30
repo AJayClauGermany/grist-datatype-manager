@@ -2,7 +2,8 @@ import { Arbitrary, Effect, Equal, Schema } from "effect";
 import { HttpClient } from "effect/http";
 import { KeyValueStore } from "effect/persistence";
 
-import { Backend } from "./backend.ts";
+import { Backend, type Change } from "./backend.ts";
+import { Documents } from "./documents.ts";
 import { Notifications } from "./notifications.ts";
 import type { Platform } from "./platform.ts";
 
@@ -24,32 +25,51 @@ const saysItsVersion: Check = Effect.gen(function* () {
   yield* expectEqual(/^\d+\.\d+\.\d+/u.test(version), true);
 });
 
-// #region example
-const greets: Check = Effect.gen(function* () {
-  const backend = yield* Backend;
-  // `app-core` tests the logic. This tests the way to it, for results and for errors with fields.
-  yield* expectEqual(yield* backend.greet("Zoë"), { message: "Hello, Zoë!" });
-  yield* expectEqual(yield* Effect.flip(backend.greet("")), { _tag: "EmptyName" });
-  yield* expectEqual(yield* Effect.flip(backend.greet("a".repeat(51))), {
-    _tag: "NameTooLong",
-    max: 50,
+// The desktop tests give the page a copy of this file. In browsers, it is a sample.
+const sample = () => new URLSearchParams(location.search).get("document") ?? "studio.grist";
+const assignee = { table: "Tasks", column: "Assignee" };
+
+const opensAndSaves: Check = Effect.gen(function* () {
+  const { amend, compare, review } = yield* Backend;
+  const documents = yield* Documents;
+  const find = Effect.fn("contract.find")(function* () {
+    const { choices } = yield* review(yield* documents.read(sample()), []);
+    return choices.find(({ column }) => Equal.equals(column, assignee));
   });
+  const { missing = [] } = (yield* find()) ?? {};
+  yield* expectEqual(missing, [{ text: "Margaret", rows: 9, pages: [] }]);
+
+  const colors = { fill: "#D0F4C5", text: null };
+  const add: Change = { _tag: "Add", column: assignee, choice: "Margaret", colors };
+  const changes = yield* amend([], add);
+  const before = yield* documents.read(sample());
+  const { backup } = yield* documents.save(sample(), changes);
+  yield* expectEqual(backup.includes("backup"), true);
+
+  const { choices = [] } = (yield* find()) ?? {};
+  const added = { choice: "Margaret", colors, rows: 9, mentions: [] };
+  yield* expectEqual(choices.at(-1), added);
+  const { tables } = yield* compare(before, [], yield* documents.read(sample()), null);
+  const changed = tables.flatMap(({ columns }) => columns).map(({ column }) => column.column);
+  yield* expectEqual(changed, ["Assignee"]);
 });
 
-// Half of an emoji, as in `"👋".slice(0, 1)`, is text in JavaScript but not in Rust. Greeting it
-// crashed the desktop app, while browsers replace it with "�".
-const greetsWithAnyText: Check = Effect.gen(function* () {
-  const backend = yield* Backend;
-  const isGreeted = Effect.fn("contract.isGreeted")(function* (text: string) {
-    const name = `<${text.slice(0, 40)}>`;
-    const { message } = yield* backend.greet(name);
-    return message.toWellFormed() === `Hello, ${name.toWellFormed()}!`;
-  });
-  yield* expectEqual(yield* isGreeted("a\uD83D"), true);
-  const result = yield* Arbitrary.checkEffect(Arbitrary.schema(Schema.String), isGreeted);
-  yield* expectEqual(Arbitrary.formatCheckFailure(result), undefined);
+// The last one contains half of an emoji.
+const saysWhyItCannotOpen: Check = Effect.gen(function* () {
+  const { read, save } = yield* Documents;
+  const missing = { _tag: "Missing" };
+  yield* expectEqual(yield* Effect.flip(read("contract.grist")), missing);
+  yield* expectEqual(yield* Effect.flip(read("contract\uD83D.grist")), missing);
+  const reason = { _tag: "CannotOpen", reason: missing };
+  yield* expectEqual(yield* Effect.flip(save("contract.grist", [])), reason);
 });
-// #endregion example
+
+const refusesWrongChanges: Check = Effect.gen(function* () {
+  const { save } = yield* Documents;
+  const remove: Change = { _tag: "Remove", column: assignee, choice: "Grace" };
+  const reason = { _tag: "InUse", column: assignee, choice: "Grace", rows: 9 };
+  yield* expectEqual(yield* Effect.flip(save(sample(), [remove])), { _tag: "Refused", reason });
+});
 
 const stores: Check = Effect.gen(function* () {
   const store = KeyValueStore.prefix(yield* KeyValueStore.KeyValueStore, "contract:");
@@ -103,8 +123,9 @@ const notifies: Check = Notifications.use((notifications) =>
  */
 export const contract = {
   "says its version": saysItsVersion,
-  "greets, or explains why not": greets, // #example
-  "greets with any text": greetsWithAnyText, // #example
+  "opens and saves a document": opensAndSaves,
+  "says why it cannot open a document": saysWhyItCannotOpen,
+  "refuses wrong changes": refusesWrongChanges,
   "stores values": stores,
   "stores any text": storesAnyText,
   "fetches over HTTP": fetches,

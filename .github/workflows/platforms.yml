@@ -1,7 +1,8 @@
 name: Platforms
 
-# Compiles the desktop app where the other workflows do not: they only run Linux. Slow, so pull
-# requests only do this if they change Rust code.
+# Compiles the desktop app where the other workflows do not: they only run Linux. Also saves documents
+# there, because each system has its own way to find out if Grist has a file open. Slow, so pull requests
+# only do this if they change Rust code.
 on:
   push:
     branches: [main]
@@ -19,9 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        # builds.yml says why Intel.
+        os: [macos-26-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --locked --workspace --all-targets --all-features
+      - run: cargo test --locked --package app-grist

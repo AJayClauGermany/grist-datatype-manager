@@ -1,5 +1,5 @@
 {
-  "name": "app",
+  "name": "grist-datatype-manager",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,11 +12,11 @@
     "docs:check": "tsc --project docs && bash scripts/docs.sh check",
     "check": "vp check && vp run structure && vp run docs:check && vp run --filter web --filter desktop check",
     "test": "vp run --filter web --filter desktop test",
-    "build": "vp run --filter web --filter desktop build",
+    "build": "vp run --filter desktop build",
     "e2e": "vp run --filter web e2e",
     "e2e:desktop": "vp run --filter desktop e2e",
     "look": "vp run --filter web look",
-    "icons": "vp run --filter web --filter desktop icons",
+    "icons": "vp run --filter desktop icons",
     "slow": "node web/scripts/slow.ts",
     "browser": "node web/scripts/browser.ts"
   },

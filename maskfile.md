@@ -18,7 +18,7 @@ mise bootstrap
 
 ## dev
 
-> Run the app in a browser, at http://localhost:5173
+> Run the interface in a browser, for development, at http://localhost:5173
 
 `mask logs` and `mask slow` say what happened in it, also from another terminal. `pnpm dev` does the same without writing anything down.
 
@@ -102,18 +102,6 @@ Mask accepts no lists, so quote several words together.
 eval "scripts/env.sh run cargo run --quiet -- $arguments"
 ```
 
-<!-- #region example -->
-
-## tui
-
-> Run the terminal interface
-
-```bash
-scripts/env.sh run cargo tui
-```
-
-<!-- #endregion example -->
-
 ## env
 
 > Say which environment variables are missing or wrong
@@ -155,7 +143,6 @@ pnpm fix
 > Check formatting, lints, types, architecture and dependencies
 
 ```bash
-scripts/init.sh check && # #template
 pnpm check && scripts/env.sh check
 ```
 
@@ -239,23 +226,11 @@ fi
 
 ## build
 
-> Build the web app and the desktop app for release
+> Build the desktop app and its installers, into target/release/bundle
 
 ```bash
 pnpm build
 ```
-
-<!-- #region installable -->
-
-### build web
-
-> Build the web app, into web/build
-
-```bash
-pnpm --filter web build
-```
-
-<!-- #endregion installable -->
 
 ### build desktop
 
@@ -381,71 +356,3 @@ scripts/docs.sh decide "$domain" "$title"
 ```bash
 pnpm icons
 ```
-
-<!-- #region template -->
-
-## init (name)
-
-> Turn the template into a project, such as: mask init "My Notes" --identifier org.example.my-notes
-
-Sets the names and the icon, and removes the example. If you want another shape, `mask eject` comes first. Needs a clean working tree, so `git restore .` undoes it.
-
-**OPTIONS**
-
-- identifier
-  - flags: --identifier
-  - type: string
-  - desc: Where the desktop app keeps its data. Nobody else may have it, and changing it later loses the data
-- icon
-  - flags: --icon
-  - type: string
-  - desc: A square SVG. Without one, the icon of the template gets another colour
-
-```bash
-scripts/init.sh "$name" "${identifier:-}" "${icon:-}"
-```
-
-## eject
-
-> Reduce the template to another shape
-
-Needs a clean working tree, so `git restore .` undoes it. Commands that the shape does not need are removed, and the rest keep working.
-
-### eject desktop
-
-> Keep the desktop app, without what makes it installable from a browser
-
-```bash
-scripts/eject.sh desktop
-```
-
-### eject rust
-
-> Keep only the Rust crates that do not need Tauri: the core, and interfaces to it
-
-```bash
-scripts/eject.sh rust
-```
-
-### eject web
-
-> Keep only the frontend, with SvelteKit instead of Rust. A static site, unless told otherwise
-
-**OPTIONS**
-
-- server
-  - flags: --server
-  - desc: Use SvelteKit as the server too
-- remote
-  - flags: --remote
-  - desc: Like --server, but call it through SvelteKit's experimental remote functions
-
-```bash
-if [[ -n "${remote:-}" ]]; then
-  scripts/eject.sh web remote
-else
-  scripts/eject.sh web ${server:+server}
-fi
-```
-
-<!-- #endregion template -->
